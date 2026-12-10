@@ -6,6 +6,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo').MongoStore;
 const authRoutes = require('./routes/authRoutes');
 const workspaceRoutes = require('./routes/workspaceRoutes');
+const pageRoutes = require('./routes/pageRoutes');
 
 // 2. Create the Express application
 const app = express();
@@ -30,6 +31,7 @@ app.use(session({
 }));
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
+app.use('/api/pages', pageRoutes);
 
 // 5. Serve frontend files from the public folder
 app.use(express.static(path.join(__dirname, 'public')));
