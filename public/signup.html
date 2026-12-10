@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion – Sign up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-6 antialiased bg-white text-[#191918]">
+  <main class="w-full max-w-[420px] mx-auto flex flex-col items-center pt-8 sm:pt-14">
+    <a href="index.html" class="mb-6 block transition hover:opacity-80" aria-label="Notion Home">
+      <img src="images/notionlogo.svg" alt="Notion" class="w-10 h-10 block" />
+    </a>
+
+    <div class="text-center mb-7">
+      <h1 class="text-[25px] font-semibold text-[#191918] leading-tight">Your AI workspace.</h1>
+      <h2 class="text-[25px] font-semibold text-[#9b9997] leading-tight -mt-0.5">Create your Notion account</h2>
+    </div>
+
+    <form id="registerForm" class="w-full">
+      <label for="name" class="block text-sm font-medium text-[#5a5753] mb-1.5">Full name</label>
+      <input type="text" id="name" name="name" required placeholder="Enter your full name..." class="w-full rounded-md border border-[#e3e2de] px-4 py-2.5 text-base text-[#191918]" />
+
+      <label for="email" class="block text-sm font-medium text-[#5a5753] mb-1.5 mt-5">Email</label>
+      <input type="email" id="email" name="email" required placeholder="Enter your email address..." class="w-full rounded-md border border-[#e3e2de] px-4 py-2.5 text-base text-[#191918]" />
+
+      <label for="password" class="block text-sm font-medium text-[#5a5753] mb-1.5 mt-5">Password</label>
+      <input type="password" id="password" name="password" required minlength="6" placeholder="Create a password..." class="w-full rounded-md border border-[#e3e2de] px-4 py-2.5 text-base text-[#191918]" />
+
+      <p id="message" class="hidden text-sm mt-3"></p>
+
+      <button type="submit" class="mt-5 w-full rounded-md bg-[#2383e2] text-white text-base font-medium h-11 flex items-center justify-center hover:bg-[#1f78d1]">
+        Create account
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-[#78736f]">
+      Already have an account? <a href="login.html" class="underline text-[#78736f] hover:text-[#191918] transition">Log in</a>
+    </div>
+
+    <p class="text-xs text-[#78736f] text-center mt-6 leading-relaxed">
+      By continuing, you acknowledge that you understand <br> and agree to the
+      <a href="#" class="underline hover:text-black">Terms & Conditions</a> and
+      <a href="#" class="underline hover:text-black">Privacy Policy</a>
+    </p>
+  </main>
+
+  <footer class="w-full flex items-center justify-center relative py-4 text-sm text-[#78736f]">
+    <button type="button" class="inline-flex items-center gap-1.5 transition hover:text-black">
+      <img src="images/langlogo.png" class="h-4 w-auto">
+      <span>Language: English (US)</span>
+    </button>
+  </footer>
+  <script src="js/signup.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion – Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-screen bg-[#191919] text-white flex antialiased overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-[260px] bg-[#202020] border-r border-[#303030] flex flex-col shrink-0">
+
+    <div class="p-4">
+      <div class="flex items-center justify-between mb-5">
+        <h1 class="font-semibold text-sm">Notion</h1>
+        <button class="text-gray-400 hover:text-white">✎</button>
+      </div>
+
+      <input type="text" placeholder="Search or ask"
+        class="w-full bg-[#292929] border border-[#373737] rounded-lg px-3 py-2 text-sm outline-none focus:border-gray-500" />
+
+      <div class="flex gap-3 mt-5 text-sm">
+        <button class="bg-[#303030] rounded-lg px-3 py-2">⌂ Home</button>
+        <button class="text-gray-400 px-2">☁</button>
+        <button class="text-gray-400 px-2">▣</button>
+      </div>
+    </div>
+
+    <div class="px-3 mt-5 flex-1 overflow-y-auto">
+
+      <p class="text-xs text-gray-500 mb-3 px-2">Workspace</p>
+
+      <div class="flex items-center justify-between px-2 mb-3">
+        <p class="text-sm font-medium">My Workspaces</p>
+        <button id="createWorkspaceBtn"
+          class="text-gray-400 hover:text-white text-xl" title="Create workspace">+</button>
+      </div>
+
+      <div id="workspaceList" class="space-y-1">
+        <p class="text-xs text-gray-500 px-2">Your workspaces will appear here.</p>
+      </div>
+
+      <div class="border-t border-[#373737] my-5"></div>
+
+      <p class="text-xs text-gray-500 mb-3 px-2">Private</p>
+
+      <div id="pageList" class="space-y-1">
+        <p class="text-sm text-gray-400 px-2">No pages yet</p>
+      </div>
+
+      <button id="createPageBtn"
+        class="w-full text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2 mt-3">
+        + Add a page
+      </button>
+    </div>
+
+    <div class="border-t border-[#373737] p-4">
+      <p id="currentWorkspace" class="text-sm font-medium truncate">My Workspace</p>
+      <p class="text-xs text-gray-500 mt-1">Personal workspace</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col min-w-0">
+
+    <header class="h-14 border-b border-[#303030] flex items-center justify-between px-6 shrink-0">
+      <div class="flex items-center gap-3 text-sm">
+        <span class="font-medium" id="currentPageTitle">New page</span>
+        <span class="text-gray-500">🔒 Private</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-sm text-gray-400">
+        <button class="hover:text-white">Share</button>
+        <button class="hover:text-white">↗</button>
+        <button class="hover:text-white">☆</button>
+        <button class="hover:text-white">•••</button>
+      </div>
+    </header>
+
+    <section class="flex-1 overflow-y-auto">
+      <div class="max-w-[750px] mx-auto px-8 pt-24">
+
+        <input id="pageTitle" type="text" placeholder="New page"
+          class="w-full bg-transparent text-4xl font-bold outline-none placeholder:text-[#555] mb-6" />
+
+        <textarea id="pageContent" placeholder="Type something..."
+        class="w-full min-h-[400px] resize-none bg-transparent text-base text-gray-300 outline-none placeholder:text-[#777] leading-relaxed"></textarea>
+
+        <div class="flex gap-3 mt-5">
+        <button id="savePageBtn"
+         class="bg-[#2383e2] hover:bg-[#1d70c4] px-4 py-2 rounded-lg text-sm">
+         Save changes
+        </button>
+        <button id="deletePageBtn"
+         class="bg-[#373737] hover:bg-red-900 px-4 py-2 rounded-lg text-sm">
+         Delete page
+        </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<script src="js/workspace.js"></script>
+</body>
+</html>
