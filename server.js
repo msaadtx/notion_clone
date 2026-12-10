@@ -2,6 +2,8 @@
 // 1. Import Express
 const express = require('express');
 const path = require('path');
+const session = require('express-session');
+const MongoStore = require('connect-mongo').MongoStore;
 const authRoutes = require('./routes/authRoutes');
 
 // 2. Create the Express application
@@ -13,6 +15,18 @@ const connectDB = require('./config/db');
 // 4. Middleware
 app.use(express.json()); 
 app.use(express.urlencoded({ extended: true }));
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGO_URI
+    }),
+    cookie: {
+        httpOnly: true,
+        maxAge: 1000 * 60 * 60 * 24 
+    }
+}));
 app.use('/api/auth', authRoutes);
 
 // 5. Serve frontend files from the public folder

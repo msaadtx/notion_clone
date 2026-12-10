@@ -38,5 +38,80 @@ const registerUser = async (req, res) => {
         });
     }
 };
+// Login an existing user
+const loginUser = async (req, res) => {
+    try {
 
-module.exports = { registerUser };
+        const { email, password } = req.body;
+
+        // Check if email and password were provided
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            });
+        }
+
+        // Find user by email
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({
+                message: 'Invalid email or password'
+            });
+        }
+
+        // Compare entered password with stored hash
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isMatch) {
+            return res.status(400).json({
+                message: 'Invalid email or password'
+            });
+        }
+
+        // Regenerate session ID for security
+        await new Promise((resolve, reject) => {
+        req.session.regenerate((err) => {
+            if (err) reject(err);
+            else resolve();
+        });
+        });
+
+        // Store logged-in user's ID
+        req.session.userId = user._id;
+
+        res.status(200).json({
+            message: 'Login successful!',
+            userId: user._id,
+            name: user.name
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: 'Login failed',
+            error: error.message
+        });
+    }
+};
+// Logout the current user
+const logoutUser = (req, res) => {
+
+    req.session.destroy((error) => {
+
+        if (error) {
+            return res.status(500).json({
+                message: 'Logout failed'
+            });
+        }
+
+        res.clearCookie('connect.sid');
+
+        return res.status(200).json({
+            message: 'Logout successful!'
+        });
+    });
+};
+module.exports = { registerUser, loginUser, logoutUser };
