@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion – Log in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<style>
+  #step-2 { display: none; }
+  #verify:target #step-2 { display: block; }
+  #verify:target #step-1-btn { display: none; }
+</style>
+<body class="min-h-screen flex flex-col justify-between p-6 antialiased bg-white text-[#191918]">
+  <main class="w-full max-w-[420px] mx-auto flex flex-col items-center pt-8 sm:pt-14">
+    <a href="index.html" class="mb-6 block transition hover:opacity-80" aria-label="Notion Home">
+      <img src="images/notionlogo.svg" alt="Notion" class="w-10 h-10 block" />
+    </a>
+    <div class="text-center mb-7">
+      <h1 class="text-[25px] font-semibold text-[#191918] leading-tight">Your AI workspace.</h1>
+      <h2 class="text-[25px] font-semibold text-[#9b9997] leading-tight -mt-0.5">Log in to your Notion account</h2>
+    </div>
+
+    <div id="verify" class="w-full">
+  <form action="onboarding.html" method="GET"class="w-full">
+    <label for="email" class="block text-sm font-medium text-[#5a5753] mb-1.5">Email</label>
+    <div class="relative w-full">
+      <input 
+        type="email" 
+        id="email"
+        required
+        placeholder="Enter your email address..." 
+        class="w-full rounded-md border border-[#e3e2de] px-4 py-2.5 text-base text-[#191918]"
+      />
+    </div>
+    <a 
+      id="step-1-btn"
+      href="#verify" 
+      class="mt-5 w-full rounded-md bg-[#2383e2] text-white text-base font-medium h-11 flex items-center justify-center hover:bg-[#1f78d1]"
+    >
+      Continue
+    </a>
+    <div id="step-2" class="mt-5">
+      <label for="code" class="block text-sm font-medium text-[#5a5753] mb-1.5">Verification code</label>
+      <input 
+        type="text" 
+        id="code"
+        required
+        placeholder="Enter code" 
+        class="w-full rounded-md border border-[#0075eb] px-4 py-2.5 text-base"
+      />
+      <p class="text-sm text-[#78736f] mt-1.5">We sent a code to your inbox</p>
+
+      <button 
+        type="submit" 
+        class="mt-5 w-full rounded-md bg-[#2383e2] text-white text-base font-medium h-11 flex items-center justify-center hover:bg-[#1f78d1]"
+      >
+        Continue
+      </button>
+    </div>
+  </form>
+</div>
+    <div class="relative w-full my-7 flex items-center justify-center">
+      <div class="border-t border-[#ededeb] w-full"></div>
+      <span class="bg-white px-3.5 text-sm text-[#9b9997] absolute">or continue with</span>
+    </div>
+    <div class="grid grid-cols-3 gap-3 w-full">
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded-md flex flex-col items-center justify-center gap-1.5 transition">
+        <img src="images/google.jfif" class="h-6 w-auto">
+        <span class="text-sm font-medium text-[#191918]">Google</span>
+      </button>
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded-md flex flex-col items-center justify-center gap-1.5 transition">
+        <img src="images/gptlogo.jfif" class="h-5 w-auto">
+        <span class="text-sm font-medium text-[#191918]">ChatGPT</span>
+      </button>
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded flex flex-col items-center justify-center gap-1.5 transition">
+        <img src = "images/apple.jfif" class="h-5 w-auto">
+        <span class="text-sm font-medium text-[#191918]">Apple</span>
+      </button>
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded-md flex flex-col items-center justify-center gap-1.5 transition">
+        <img src = "images/microsoft.jfif" class="h-6 w-auto">
+        <span class="text-sm font-medium text-[#191918]">Microsoft</span>
+      </button>
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded-md flex flex-col items-center justify-center gap-1.5 transition">
+        <img src ="images/passjey.webp" class="h-7 w-auto">
+        <span class="text-sm font-medium text-[#191918]">Passkey</span>
+      </button>
+      <button type="button" class="h-20 border border-[#ededeb] hover:bg-[#f6f5f4] rounded-md flex flex-col items-center justify-center gap-1.5 transition">
+        <img src="images/sso.svg">
+        <span class="text-sm font-medium text-[#191918]">SSO</span>
+      </button>
+    </div>
+
+    <div class="mt-6 text-center text-sm text-[#78736f]">
+      New user? <a href="signup.html" class="underline text-[#78736f] hover:text-[#191918] transition">Sign up</a>
+    </div>
+
+    <p class="text-xs text-[#78736f] text-center mt-6 leading-relaxed">
+      By continuing, you acknowledge that you understand <br> and agree to the 
+      <a href="#" class="underline hover:text-black">Terms & Conditions</a> and 
+      <a href="#" class="underline hover:text-black">Privacy Policy</a>
+    </p>
+  </main>
+  <footer class="w-full flex items-center justify-center relative py-4 text-sm text-[#78736f]">
+    <button type="button" class="inline-flex items-center gap-1.5 transition hover:text-black"> 
+        <img src="images/langlogo.png" class="h-4 w-auto"> 
+        <span>Language: English (US)</span>
+    </button>
+    <button type="button" class="absolute right-2 sm:right-6 text-[#9b9997] hover:text-black transition" aria-label="Help">
+      <span class="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-gray-400 text-sm font-medium leading-none text-gray-400">?</span>
+    </button>
+  </footer>
+</body>
+</html>
