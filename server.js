@@ -8,7 +8,7 @@ const app = express();
 
 // 3. Load environment variables from .env
 require('dotenv').config();
-
+const connectDB = require('./config/db');
 // 4. Middleware
 app.use(express.json()); 
 app.use(express.urlencoded({ extended: true }));
@@ -60,6 +60,8 @@ app.post('/api/demo/form', (req, res) => {
 // 11. Start the server
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
 });
