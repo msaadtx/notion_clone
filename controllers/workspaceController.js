@@ -1,4 +1,5 @@
 const Workspace = require('../models/Workspace');
+const Page = require('../models/Page');
 
 // Create a new workspace
 const createWorkspace = async (req, res) => {
@@ -44,9 +45,42 @@ const getMyWorkspaces = async (req, res) => {
         });
     }
 };
+// Delete a workspace
+const deleteWorkspace = async (req, res) => {
+    try {
+        const workspace = await Workspace.findOne({
+            _id: req.params.id,
+            owner: req.session.userId
+        });
 
+        if (!workspace) {
+            return res.status(404).json({
+                message: 'Workspace not found'
+            });
+        }
+
+        // Delete all pages inside this workspace
+        await Page.deleteMany({
+            workspace: workspace._id
+        });
+
+        // Delete the workspace
+        await Workspace.findByIdAndDelete(workspace._id);
+
+        res.status(200).json({
+            message: 'Workspace deleted successfully!'
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: 'Failed to delete workspace',
+            error: error.message
+        });
+    }
+};
 
 module.exports = {
     createWorkspace,
-    getMyWorkspaces
+    getMyWorkspaces,
+    deleteWorkspace
 };

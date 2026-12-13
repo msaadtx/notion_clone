@@ -32,7 +32,12 @@ app.use(session({
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/pages', pageRoutes);
+const protect = require('./middleware/authMiddleware');
 
+// Protect workspace dashboard
+app.get('/workspace.html', protect, (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'workspace.html'));
+});
 // 5. Serve frontend files from the public folder
 app.use(express.static(path.join(__dirname, 'public')));
 
