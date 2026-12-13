@@ -1,373 +1,377 @@
-
+const userName = document.getElementById('userName');
+const searchForm = document.getElementById('searchForm');
+const searchInput = document.getElementById('searchInput');
 const workspaceList = document.getElementById('workspaceList');
-const createWorkspaceBtn = document.getElementById('createWorkspaceBtn');
-const currentWorkspace = document.getElementById('currentWorkspace');
+const workspaceForm = document.getElementById('workspaceForm');
+const workspaceName = document.getElementById('workspaceName');
+const renameForm = document.getElementById('renameForm');
+const renameInput = document.getElementById('renameInput');
+const favoriteSection = document.getElementById('favoriteSection');
+const favoriteList = document.getElementById('favoriteList');
 const pageList = document.getElementById('pageList');
-const createPageBtn = document.getElementById('createPageBtn');
+const pageCreateForm = document.getElementById('pageCreateForm');
+const newPageTitle = document.getElementById('newPageTitle');
+const currentWorkspace = document.getElementById('currentWorkspace');
+const currentPageTitle = document.getElementById('currentPageTitle');
+const favoriteBtn = document.getElementById('favoriteBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const message = document.getElementById('message');
+const emptyState = document.getElementById('emptyState');
+const pageForm = document.getElementById('pageForm');
 const pageTitle = document.getElementById('pageTitle');
 const pageContent = document.getElementById('pageContent');
-const currentPageTitle = document.getElementById('currentPageTitle');
-const savePageBtn = document.getElementById('savePageBtn');
 const deletePageBtn = document.getElementById('deletePageBtn');
-const logoutBtn = document.getElementById('logoutBtn');
 
 let selectedWorkspaceId = null;
 let selectedPageId = null;
+let selectedPageFavorite = false;
 
 
-// Load all workspaces belonging to the logged-in user
-const loadWorkspaces = async () => {
+const showMessage = (text, isError = false) => {
+    message.textContent = text;
+    message.className = isError
+        ? 'text-sm px-6 py-2 border-b border-[#303030] text-red-400'
+        : 'text-sm px-6 py-2 border-b border-[#303030] text-green-400';
+
+    setTimeout(() => message.classList.add('hidden'), 3000);
+};
+
+const api = async (url, method = 'GET', body = null) => {
+    const options = { method, headers: {} };
+
+    if (body) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (response.status === 401) {
+        window.location.href = 'login.html';
+        throw new Error('Not logged in');
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message);
+    }
+
+    return data;
+};
+
+const makePageButton = (page) => {
+    const button = document.createElement('button');
+    button.textContent = '📄 ' + page.title;
+    button.className = page._id === selectedPageId
+        ? 'w-full text-left text-sm bg-[#303030] rounded-lg px-2 py-2 truncate'
+        : 'w-full text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2 truncate';
+
+    button.addEventListener('click', () => openPage(page._id));
+    return button;
+};
+
+const showEditor = (show) => {
+    pageForm.classList.toggle('hidden', !show);
+    favoriteBtn.classList.toggle('hidden', !show);
+    emptyState.classList.toggle('hidden', show);
+};
+
+const clearEditor = () => {
+    selectedPageId = null;
+    pageTitle.value = '';
+    pageContent.value = '';
+    currentPageTitle.textContent = 'No page selected';
+    showEditor(false);
+};
+
+const showFavoriteStar = () => {
+    favoriteBtn.textContent = selectedPageFavorite ? '★' : '☆';
+    favoriteBtn.className = selectedPageFavorite
+        ? 'text-yellow-400 text-lg'
+        : 'hover:text-yellow-400 text-lg';
+};
+
+
+const loadUser = async () => {
     try {
-        const response = await fetch('/api/workspaces');
-        const data = await response.json();
+        const data = await api('/api/auth/me');
+        userName.textContent = data.user.name + "'s Notion";
+    } catch (error) {
+        console.error(error);
+    }
+};
 
-        if (response.status === 401) {
-            window.location.href = 'login.html';
+
+const loadWorkspaces = async (keepSelected = false) => {
+    try {
+        const data = await api('/api/workspaces');
+
+        if (data.workspaces.length === 0) {
+            window.location.href = 'onboarding.html';
             return;
-        }
-
-        if (!response.ok) {
-            throw new Error(data.message);
         }
 
         workspaceList.innerHTML = '';
 
-        // Handle empty workspace list
-        if (data.workspaces.length === 0) {
-            workspaceList.innerHTML =
-                '<p class="text-xs text-gray-500 px-2">No workspaces yet</p>';
-
-            selectedWorkspaceId = null;
-            selectedPageId = null;
-
-            currentWorkspace.textContent = 'My Workspace';
-            currentPageTitle.textContent = 'New page';
-            pageList.innerHTML = '';
-            pageTitle.value = '';
-            pageContent.value = '';
-
-            return;
-        }
-
-        // Display all workspaces
         data.workspaces.forEach((workspace) => {
-            const container = document.createElement('div');
-            container.className = 'flex items-center gap-1';
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-1';
 
             const button = document.createElement('button');
             button.textContent = '▣ ' + workspace.name;
-            button.className =
-                'flex-1 text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2';
-
-            button.addEventListener('click', () => {
-                selectWorkspace(workspace);
-            });
+            button.className = workspace._id === selectedWorkspaceId
+                ? 'flex-1 text-left text-sm bg-[#303030] rounded-lg px-2 py-2 truncate'
+                : 'flex-1 text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2 truncate';
+            button.addEventListener('click', () => selectWorkspace(workspace));
 
             const deleteBtn = document.createElement('button');
             deleteBtn.textContent = '×';
-            deleteBtn.className =
-                'text-gray-500 hover:text-red-400 px-2 py-1';
+            deleteBtn.title = 'Delete workspace';
+            deleteBtn.className = 'text-gray-500 hover:text-red-400 px-2 py-1';
+            deleteBtn.addEventListener('click', () => deleteWorkspace(workspace));
 
-            deleteBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                deleteWorkspace(workspace._id, workspace.name);
-            });
-
-            container.appendChild(button);
-            container.appendChild(deleteBtn);
-
-            workspaceList.appendChild(container);
+            row.appendChild(button);
+            row.appendChild(deleteBtn);
+            workspaceList.appendChild(row);
         });
 
-        // Automatically select the first workspace
-        selectWorkspace(data.workspaces[0]);
+        const current = data.workspaces.find((w) => w._id === selectedWorkspaceId);
+
+        if (keepSelected && current) {
+            currentWorkspace.textContent = current.name;
+            renameInput.value = current.name;
+        } else {
+            await selectWorkspace(current || data.workspaces[0]);
+        }
 
     } catch (error) {
-        console.error('Error loading workspaces:', error);
+        showMessage(error.message, true);
     }
 };
 
-
-// Select a workspace
 const selectWorkspace = async (workspace) => {
     selectedWorkspaceId = workspace._id;
-    selectedPageId = null;
+    searchInput.value = '';
 
     currentWorkspace.textContent = workspace.name;
-    pageTitle.value = '';
-    pageContent.value = '';
-    currentPageTitle.textContent = 'New page';
+    renameInput.value = workspace.name;
+    renameForm.classList.remove('hidden');
 
+    clearEditor();
+    await loadWorkspaces(true);   
     await loadPages();
 };
 
 
-// Load pages inside the selected workspace
 const loadPages = async () => {
     if (!selectedWorkspaceId) return;
 
     try {
-        const response = await fetch(
-            `/api/pages/workspace/${selectedWorkspaceId}`
-        );
+        const search = searchInput.value.trim();
+        const url = `/api/pages/workspace/${selectedWorkspaceId}` +
+            (search ? `?search=${encodeURIComponent(search)}` : '');
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message);
-        }
+        const data = await api(url);
 
         pageList.innerHTML = '';
+        favoriteList.innerHTML = '';
 
         if (data.pages.length === 0) {
-            pageList.innerHTML =
-                '<p class="text-sm text-gray-400 px-2">No pages yet</p>';
-            return;
+            pageList.innerHTML = search
+                ? '<p class="text-sm text-gray-500 px-2">No pages match your search</p>'
+                : '<p class="text-sm text-gray-500 px-2">No pages yet</p>';
         }
 
+        let favoriteCount = 0;
+
         data.pages.forEach((page) => {
-            const button = document.createElement('button');
+            pageList.appendChild(makePageButton(page));
 
-            button.textContent = '📄 ' + page.title;
-            button.className =
-                'w-full text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2';
-
-            button.addEventListener('click', () => {
-                openPage(page._id);
-            });
-
-            pageList.appendChild(button);
+            if (page.favorite) {
+                favoriteList.appendChild(makePageButton(page));
+                favoriteCount++;
+            }
         });
 
+        favoriteSection.classList.toggle('hidden', favoriteCount === 0);
+
     } catch (error) {
-        console.error('Error loading pages:', error);
+        showMessage(error.message, true);
+    }
+};
+
+searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadPages();
+});
+
+searchInput.addEventListener('input', () => {
+    if (searchInput.value === '') loadPages();
+});
+
+
+workspaceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    try {
+        const data = await api('/api/workspaces', 'POST', {
+            name: workspaceName.value
+        });
+
+        workspaceName.value = '';
+        selectedWorkspaceId = data.workspace._id;   
+        await loadWorkspaces();
+        showMessage('Workspace created');
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+
+renameForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    try {
+        await api(`/api/workspaces/${selectedWorkspaceId}`, 'PUT', {
+            name: renameInput.value
+        });
+
+        await loadWorkspaces(true);
+        showMessage('Workspace renamed');
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+
+const deleteWorkspace = async (workspace) => {
+    if (!confirm(`Delete "${workspace.name}" and all its pages? This cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        await api(`/api/workspaces/${workspace._id}`, 'DELETE');
+
+        if (selectedWorkspaceId === workspace._id) {
+            selectedWorkspaceId = null;   
+        }
+
+        await loadWorkspaces();
+        showMessage('Workspace deleted');
+
+    } catch (error) {
+        showMessage(error.message, true);
     }
 };
 
 
-// Create a new workspace
-createWorkspaceBtn.addEventListener('click', async () => {
-    const name = prompt('Enter workspace name:');
-
-    if (!name || !name.trim()) return;
+pageCreateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
     try {
-        const response = await fetch('/api/workspaces', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: name.trim() })
+        const data = await api('/api/pages', 'POST', {
+            title: newPageTitle.value,
+            content: '',
+            workspaceId: selectedWorkspaceId
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
-
-        alert('Workspace created successfully!');
-
-        await loadWorkspaces();
-
-    } catch (error) {
-        alert('Something went wrong. Please try again.');
-    }
-});
-
-
-// Create a new page
-createPageBtn.addEventListener('click', async () => {
-    if (!selectedWorkspaceId) {
-        alert('Create or select a workspace first.');
-        return;
-    }
-
-    const title = prompt('Enter page title:');
-
-    if (!title || !title.trim()) return;
-
-    try {
-        const response = await fetch('/api/pages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                title: title.trim(),
-                content: '',
-                workspaceId: selectedWorkspaceId
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
-
-        await loadPages();
+        newPageTitle.value = '';
+        searchInput.value = '';
         await openPage(data.page._id);
 
     } catch (error) {
-        alert('Failed to create page.');
+        showMessage(error.message, true);
     }
 });
 
 
-// Open an existing page
 const openPage = async (id) => {
     try {
-        const response = await fetch(`/api/pages/${id}`);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message);
-        }
+        const data = await api(`/api/pages/${id}`);
 
         selectedPageId = data.page._id;
+        selectedPageFavorite = data.page.favorite;
+
         pageTitle.value = data.page.title;
         pageContent.value = data.page.content;
         currentPageTitle.textContent = data.page.title;
 
+        showEditor(true);
+        showFavoriteStar();
+        await loadPages();   
+
     } catch (error) {
-        alert('Failed to open page.');
+        showMessage(error.message, true);
     }
 };
 
 
-// Save page changes
-savePageBtn.addEventListener('click', async () => {
-    if (!selectedPageId) {
-        alert('Please create or open a page first.');
-        return;
-    }
+pageForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
     try {
-        const response = await fetch(`/api/pages/${selectedPageId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                title: pageTitle.value,
-                content: pageContent.value
-            })
+        const data = await api(`/api/pages/${selectedPageId}`, 'PATCH', {
+            title: pageTitle.value,
+            content: pageContent.value
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
-
         currentPageTitle.textContent = data.page.title;
+        pageTitle.value = data.page.title;
 
         await loadPages();
-
-        alert('Page saved successfully!');
+        showMessage('Page saved');
 
     } catch (error) {
-        alert('Failed to save page.');
+        showMessage(error.message, true);
     }
 });
 
 
-// Delete the selected page
-deletePageBtn.addEventListener('click', async () => {
-    if (!selectedPageId) {
-        alert('Please open a page first.');
-        return;
-    }
+favoriteBtn.addEventListener('click', async () => {
+    try {
+        const data = await api(`/api/pages/${selectedPageId}`, 'PATCH', {
+            favorite: !selectedPageFavorite
+        });
 
+        selectedPageFavorite = data.page.favorite;
+        showFavoriteStar();
+        await loadPages();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+
+deletePageBtn.addEventListener('click', async () => {
     if (!confirm('Are you sure you want to delete this page?')) return;
 
     try {
-        const response = await fetch(`/api/pages/${selectedPageId}`, {
-            method: 'DELETE'
-        });
+        await api(`/api/pages/${selectedPageId}`, 'DELETE');
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
-
-        selectedPageId = null;
-        pageTitle.value = '';
-        pageContent.value = '';
-        currentPageTitle.textContent = 'New page';
-
+        clearEditor();
         await loadPages();
-
-        alert('Page deleted successfully!');
+        showMessage('Page deleted');
 
     } catch (error) {
-        alert('Failed to delete page.');
+        showMessage(error.message, true);
     }
 });
 
 
-// Delete a workspace and all its pages
-const deleteWorkspace = async (id, name) => {
-    if (!confirm(
-        `Delete "${name}" and all its pages? This cannot be undone.`
-    )) {
-        return;
-    }
-
-    try {
-        const response = await fetch(`/api/workspaces/${id}`, {
-            method: 'DELETE'
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
-
-        // Reset editor if the deleted workspace was selected
-        if (selectedWorkspaceId === id) {
-            selectedWorkspaceId = null;
-            selectedPageId = null;
-
-            pageList.innerHTML = '';
-            pageTitle.value = '';
-            pageContent.value = '';
-
-            currentPageTitle.textContent = 'New page';
-            currentWorkspace.textContent = 'My Workspace';
-        }
-
-        await loadWorkspaces();
-
-        alert('Workspace deleted successfully!');
-
-    } catch (error) {
-        alert('Failed to delete workspace.');
-    }
-};
-
-
-// Logout the current user
 logoutBtn.addEventListener('click', async () => {
     try {
-        const response = await fetch('/api/auth/logout', {
-            method: 'POST'
-        });
-
-        if (!response.ok) {
-            alert('Logout failed. Please try again.');
-            return;
-        }
-
+        await api('/api/auth/logout', 'POST');
         window.location.href = 'login.html';
-
     } catch (error) {
-        alert('Something went wrong during logout.');
+        showMessage('Logout failed. Please try again.', true);
     }
 });
 
 
-// Start the application
+clearEditor();
+loadUser();
 loadWorkspaces();

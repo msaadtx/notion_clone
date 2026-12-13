@@ -30,11 +30,11 @@ registerForm.addEventListener('submit', async (e) => {
             return;
         }
 
-        message.textContent = 'Account created successfully! Redirecting to login...';
+        message.textContent = 'Account created successfully! Redirecting...';
         message.className = 'text-sm text-green-600 mt-3';
 
         setTimeout(() => {
-            window.location.href = 'login.html';
+            window.location.href = 'onboarding.html';
         }, 1500);
 
     } catch (error) {

@@ -4,13 +4,19 @@ const pageSchema = new mongoose.Schema({
 
     title: {
         type: String,
-        required: true,
-        trim: true
+        required: [true, 'Title is required'],
+        trim: true,
+        maxlength: [100, 'Title is too long']
     },
 
     content: {
         type: String,
         default: ''
+    },
+
+    favorite: {
+        type: Boolean,
+        default: false
     },
 
     workspace: {
@@ -23,6 +29,4 @@ const pageSchema = new mongoose.Schema({
     timestamps: true
 });
 
-const Page = mongoose.model('Page', pageSchema);
-
-module.exports = Page;
+module.exports = mongoose.model('Page', pageSchema);

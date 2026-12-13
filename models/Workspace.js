@@ -4,8 +4,9 @@ const workspaceSchema = new mongoose.Schema({
 
     name: {
         type: String,
-        required: true,
-        trim: true
+        required: [true, 'Workspace name is required'],
+        trim: true,
+        maxlength: [50, 'Workspace name is too long']
     },
 
     owner: {
@@ -18,6 +19,4 @@ const workspaceSchema = new mongoose.Schema({
     timestamps: true
 });
 
-const Workspace = mongoose.model('Workspace', workspaceSchema);
-
-module.exports = Workspace;
+module.exports = mongoose.model('Workspace', workspaceSchema);

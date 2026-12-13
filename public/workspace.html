@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,100 +8,109 @@
 </head>
 <body class="h-screen bg-[#191919] text-white flex antialiased overflow-hidden">
 
-  <!-- Sidebar -->
   <aside class="w-[260px] bg-[#202020] border-r border-[#303030] flex flex-col shrink-0">
-
     <div class="p-4">
-      <div class="flex items-center justify-between mb-5">
-        <h1 class="font-semibold text-sm">Notion</h1>
-        <button class="text-gray-400 hover:text-white">✎</button>
+      <div class="flex items-center gap-2 mb-4">
+        <img src="images/notionlogo.svg" alt="Notion" class="w-6 h-6 rounded bg-white p-0.5" />
+        <h1 id="userName" class="font-semibold text-sm truncate">Notion</h1>
       </div>
 
-      <input type="text" placeholder="Search or ask"
-        class="w-full bg-[#292929] border border-[#373737] rounded-lg px-3 py-2 text-sm outline-none focus:border-gray-500" />
-
-      <div class="flex gap-3 mt-5 text-sm">
-        <button class="bg-[#303030] rounded-lg px-3 py-2">⌂ Home</button>
-        <button class="text-gray-400 px-2">☁</button>
-        <button class="text-gray-400 px-2">▣</button>
-      </div>
+      <form id="searchForm">
+        <input id="searchInput" name="search" type="text" placeholder="Search pages by title"
+          class="w-full bg-[#292929] border border-[#373737] rounded-lg px-3 py-2 text-sm outline-none focus:border-gray-500" />
+      </form>
     </div>
 
-    <div class="px-3 mt-5 flex-1 overflow-y-auto">
+    <div class="px-3 flex-1 overflow-y-auto">
 
-      <p class="text-xs text-gray-500 mb-3 px-2">Workspace</p>
+     
+      <p class="text-xs text-gray-500 mb-2 px-2">Workspaces</p>
+      <div id="workspaceList" class="space-y-1 mb-2"></div>
 
-      <div class="flex items-center justify-between px-2 mb-3">
-        <p class="text-sm font-medium">My Workspaces</p>
-        <button id="createWorkspaceBtn"
-          class="text-gray-400 hover:text-white text-xl" title="Create workspace">+</button>
+     
+      <form id="workspaceForm" class="flex gap-1 px-1 mb-2">
+        <input id="workspaceName" name="name" type="text" placeholder="New workspace" maxlength="50"
+          class="flex-1 min-w-0 bg-[#292929] border border-[#373737] rounded-lg px-2 py-1.5 text-xs outline-none focus:border-gray-500" />
+        <button type="submit" class="bg-[#303030] hover:bg-[#3a3a3a] rounded-lg px-3 text-sm" title="Create workspace">+</button>
+      </form>
+
+    
+      <form id="renameForm" class="hidden flex gap-1 px-1">
+        <input id="renameInput" name="name" type="text" maxlength="50"
+          class="flex-1 min-w-0 bg-[#292929] border border-[#373737] rounded-lg px-2 py-1.5 text-xs outline-none focus:border-gray-500" />
+        <button type="submit" class="bg-[#303030] hover:bg-[#3a3a3a] rounded-lg px-2 text-xs">Rename</button>
+      </form>
+
+      <div class="border-t border-[#373737] my-4"></div>
+
+     
+      <div id="favoriteSection" class="hidden">
+        <p class="text-xs text-gray-500 mb-2 px-2">Favorites</p>
+        <div id="favoriteList" class="space-y-1 mb-4"></div>
       </div>
 
-      <div id="workspaceList" class="space-y-1">
-        <p class="text-xs text-gray-500 px-2">Your workspaces will appear here.</p>
-      </div>
+      
+      <p class="text-xs text-gray-500 mb-2 px-2">Pages</p>
+      <div id="pageList" class="space-y-1"></div>
 
-      <div class="border-t border-[#373737] my-5"></div>
-
-      <p class="text-xs text-gray-500 mb-3 px-2">Private</p>
-
-      <div id="pageList" class="space-y-1">
-        <p class="text-sm text-gray-400 px-2">No pages yet</p>
-      </div>
-
-      <button id="createPageBtn"
-        class="w-full text-left text-sm text-gray-400 hover:bg-[#303030] rounded-lg px-2 py-2 mt-3">
-        + Add a page
-      </button>
+      
+      <form id="pageCreateForm" class="flex gap-1 px-1 mt-3 mb-4">
+        <input id="newPageTitle" name="title" type="text" placeholder="New page title" maxlength="100"
+          class="flex-1 min-w-0 bg-[#292929] border border-[#373737] rounded-lg px-2 py-1.5 text-xs outline-none focus:border-gray-500" />
+        <button type="submit" class="bg-[#303030] hover:bg-[#3a3a3a] rounded-lg px-3 text-sm" title="Add page">+</button>
+      </form>
     </div>
 
     <div class="border-t border-[#373737] p-4">
-      <p id="currentWorkspace" class="text-sm font-medium truncate">My Workspace</p>
-      <p class="text-xs text-gray-500 mt-1">Personal workspace</p>
+      <p id="currentWorkspace" class="text-sm font-medium truncate">No workspace</p>
+      <p class="text-xs text-gray-500 mt-1">Private workspace</p>
     </div>
   </aside>
 
-  <!-- Main Content -->
   <main class="flex-1 flex flex-col min-w-0">
 
     <header class="h-14 border-b border-[#303030] flex items-center justify-between px-6 shrink-0">
-      <div class="flex items-center gap-3 text-sm">
-        <span class="font-medium" id="currentPageTitle">New page</span>
-        <span class="text-gray-500">🔒 Private</span>
+      <div class="flex items-center gap-3 text-sm min-w-0">
+        <span class="font-medium truncate" id="currentPageTitle">No page selected</span>
+        <span class="text-gray-500 shrink-0">🔒 Private</span>
       </div>
 
       <div class="flex items-center gap-4 text-sm text-gray-400">
-        <button class="hover:text-white">Share</button>
-        <button class="hover:text-white">↗</button>
-        <button class="hover:text-white">☆</button>
-        <button class="hover:text-white">•••</button>
-        <button id="logoutBtn" class="hover:text-red-400">Log out</button>
+        <button id="favoriteBtn" type="button" class="hidden hover:text-yellow-400 text-lg" title="Add to favorites">☆</button>
+        <button id="logoutBtn" type="button" class="hover:text-red-400">Log out</button>
       </div>
     </header>
 
-    <section class="flex-1 overflow-y-auto">
-      <div class="max-w-[750px] mx-auto px-8 pt-24">
+    <p id="message" class="hidden text-sm px-6 py-2 border-b border-[#303030]"></p>
 
-        <input id="pageTitle" type="text" placeholder="New page"
+    <section class="flex-1 overflow-y-auto">
+
+      <div id="emptyState" class="max-w-[750px] mx-auto px-8 pt-32 text-center text-gray-500">
+        <p class="text-lg mb-2">Nothing open</p>
+        <p class="text-sm">Select a page from the sidebar, or add a new one.</p>
+      </div>
+
+      <form id="pageForm" class="hidden max-w-[750px] mx-auto px-8 pt-24">
+
+        <input id="pageTitle" name="title" type="text" placeholder="Untitled" maxlength="100"
           class="w-full bg-transparent text-4xl font-bold outline-none placeholder:text-[#555] mb-6" />
 
-        <textarea id="pageContent" placeholder="Type something..."
-        class="w-full min-h-[400px] resize-none bg-transparent text-base text-gray-300 outline-none placeholder:text-[#777] leading-relaxed"></textarea>
+        <textarea id="pageContent" name="content" placeholder="Type something..."
+          class="w-full min-h-[400px] resize-none bg-transparent text-base text-gray-300 outline-none placeholder:text-[#777] leading-relaxed"></textarea>
 
-        <div class="flex gap-3 mt-5">
-        <button id="savePageBtn"
-         class="bg-[#2383e2] hover:bg-[#1d70c4] px-4 py-2 rounded-lg text-sm">
-         Save changes
-        </button>
-        <button id="deletePageBtn"
-         class="bg-[#373737] hover:bg-red-900 px-4 py-2 rounded-lg text-sm">
-         Delete page
-        </button>
+        <div class="flex gap-3 mt-5 pb-10">
+          <button type="submit" class="bg-[#2383e2] hover:bg-[#1d70c4] px-4 py-2 rounded-lg text-sm">
+            Save changes
+          </button>
+          <button id="deletePageBtn" type="button" class="bg-[#373737] hover:bg-red-900 px-4 py-2 rounded-lg text-sm">
+            Delete page
+          </button>
         </div>
-      </div>
-    </section>
+      </form>
 
+    </section>
   </main>
-<script src="js/workspace.js"></script>
+
+  <script src="js/workspace.js"></script>
 </body>
 </html>

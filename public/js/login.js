@@ -28,7 +28,7 @@ loginForm.addEventListener('submit', async (e) => {
             return;
         }
 
-        window.location.href = 'onboarding.html';
+        window.location.href = 'workspace.html';
 
     } catch (error) {
         errorMessage.textContent = 'Something went wrong. Please try again.';
