@@ -11,7 +11,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        if (!/^\S+@\S+\.\S+$/.test(email)) {
+        if (typeof email !== 'string' || !email.includes('@') || !email.includes('.')) {
             return res.status(400).json({ message: 'Please enter a valid email' });
         }
 
