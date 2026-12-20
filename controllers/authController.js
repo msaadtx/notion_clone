@@ -107,15 +107,20 @@ const getMe = async (req, res) => {
     }
 };
 
-const logoutUser = (req, res) => {
-    req.session.destroy((error) => {
-        if (error) {
-            return res.status(500).json({ message: 'Logout failed' });
-        }
+const logoutUser = async (req, res) => {
+    try {
+        await new Promise((resolve, reject) => {
+            req.session.destroy((error) => {
+                if (error) reject(error);
+                else resolve();
+            });
+        });
 
         res.clearCookie('connect.sid');
         res.status(200).json({ message: 'Logout successful!' });
-    });
-};
 
+    } catch (error) {
+        res.status(500).json({ message: 'Logout failed' });
+    }
+};
 module.exports = { registerUser, loginUser, getMe, logoutUser };
