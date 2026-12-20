@@ -106,16 +106,15 @@ const loadUser = async () => {
 const loadWorkspaces = async (keepSelected = false) => {
     try {
         const data = await api('/api/workspaces');
-
+ 
         if (data.workspaces.length === 0) {
-            if (data.workspaces.length === 0) {
             workspaceList.innerHTML = '<p class="text-sm text-gray-500">No workspaces yet. Create one to get started.</p>';
             currentWorkspace.textContent = 'No workspace selected';
             renameForm.classList.add('hidden');
             clearEditor();
             return;
         }
-        }
+       
 
         workspaceList.innerHTML = '';
 
@@ -144,7 +143,7 @@ const loadWorkspaces = async (keepSelected = false) => {
         const current = data.workspaces.find((w) => w._id === selectedWorkspaceId);
 
         if (keepSelected && current) {
-            currentWorkspace.textContent = current.name;
+             currentWorkspace.textContent = current.name;
             renameInput.value = current.name;
         } else {
             await selectWorkspace(current || data.workspaces[0]);
