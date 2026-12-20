@@ -239,7 +239,7 @@ renameForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     try {
-        await api(`/api/workspaces/${selectedWorkspaceId}`, 'PUT', {
+        await api(`/api/workspaces/${selectedWorkspaceId}`, 'PATCH', {
             name: renameInput.value
         });
 
