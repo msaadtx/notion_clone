@@ -34,7 +34,7 @@ registerForm.addEventListener('submit', async (e) => {
         message.className = 'text-sm text-green-600 mt-3';
 
         setTimeout(() => {
-            window.location.href = 'onboarding.html';
+            window.location.href = 'workspace.html';
         }, 1500);
 
     } catch (error) {

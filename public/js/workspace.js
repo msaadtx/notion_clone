@@ -108,7 +108,7 @@ const loadWorkspaces = async (keepSelected = false) => {
         const data = await api('/api/workspaces');
 
         if (data.workspaces.length === 0) {
-            window.location.href = 'onboarding.html';
+            window.location.href = 'signup.html';
             return;
         }
 

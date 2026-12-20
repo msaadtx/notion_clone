@@ -44,9 +44,7 @@ app.get('/workspace.html', protectPage, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'workspace.html'));
 });
 
-app.get('/onboarding.html', protectPage, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'onboarding.html'));
-});
+
 
 app.use(express.static(path.join(__dirname, 'public')));
 

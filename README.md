@@ -32,7 +32,7 @@ A web-based productivity and workspace management application inspired by [Notio
 - Notion-inspired interface.
 - Sidebar navigation for workspaces and pages.
 - Dedicated workspace editing area.
-- Landing, login, signup, and onboarding pages.
+- Landing, login, signup, pages.
 - Responsive layout using Tailwind CSS.
 
 ## Technology Stack
@@ -84,7 +84,6 @@ Notion-Clone/
 │   ├── features.html
 │   ├── login.html
 │   ├── signup.html
-│   ├── onboarding.html
 │   └── workspace.html
 │
 ├── .env.example
