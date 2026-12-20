@@ -13,7 +13,7 @@ const {
 
 router.post('/', protect, createWorkspace);
 router.get('/', protect, getMyWorkspaces);
-router.put('/:id', protect, updateWorkspace);
+router.patch('/:id', protect, updateWorkspace);
 router.delete('/:id', protect, deleteWorkspace);
 
 module.exports = router;
