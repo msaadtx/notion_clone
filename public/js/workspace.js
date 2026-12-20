@@ -108,8 +108,13 @@ const loadWorkspaces = async (keepSelected = false) => {
         const data = await api('/api/workspaces');
 
         if (data.workspaces.length === 0) {
-            window.location.href = 'signup.html';
+            if (data.workspaces.length === 0) {
+            workspaceList.innerHTML = '<p class="text-sm text-gray-500">No workspaces yet. Create one to get started.</p>';
+            currentWorkspace.textContent = 'No workspace selected';
+            renameForm.classList.add('hidden');
+            clearEditor();
             return;
+        }
         }
 
         workspaceList.innerHTML = '';
